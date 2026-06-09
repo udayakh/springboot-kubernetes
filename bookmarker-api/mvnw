@@ -1,0 +1,32 @@
+#!/bin/sh
+# Maven Wrapper script for Unix
+# Determines the Maven distribution to use and executes it.
+
+set -e
+
+# Determine script directory
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+MAVEN_WRAPPER_PROPERTIES="$SCRIPT_DIR/.mvn/wrapper/maven-wrapper.properties"
+
+# Read the distribution URL
+DISTRIBUTION_URL=$(grep -E "^distributionUrl=" "$MAVEN_WRAPPER_PROPERTIES" | cut -d= -f2-)
+
+# Derive the local Maven home from the URL
+MAVEN_VERSION=$(echo "$DISTRIBUTION_URL" | grep -oE 'apache-maven-[0-9]+\.[0-9]+\.[0-9]+' | head -1)
+MAVEN_HOME="${HOME}/.m2/wrapper/dists/${MAVEN_VERSION}/${MAVEN_VERSION}"
+MAVEN_EXEC="${MAVEN_HOME}/bin/mvn"
+
+# Download if not cached
+if [ ! -x "$MAVEN_EXEC" ]; then
+    echo "Downloading Maven $MAVEN_VERSION..."
+    TEMP_DIR=$(mktemp -d)
+    ARCHIVE="$TEMP_DIR/${MAVEN_VERSION}-bin.zip"
+    curl -fsSL "$DISTRIBUTION_URL" -o "$ARCHIVE"
+    mkdir -p "$MAVEN_HOME"
+    unzip -q "$ARCHIVE" -d "$TEMP_DIR"
+    mv "$TEMP_DIR/${MAVEN_VERSION}"/* "$MAVEN_HOME/"
+    rm -rf "$TEMP_DIR"
+    chmod +x "$MAVEN_EXEC"
+fi
+
+exec "$MAVEN_EXEC" "$@"

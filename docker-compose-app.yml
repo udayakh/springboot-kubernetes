@@ -1,0 +1,34 @@
+services:
+  bookmarker-api:
+    build:
+      context: ./bookmarker-api
+      dockerfile: Dockerfile.layered
+    container_name: bookmarker-api
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      SERVER_PORT: "8181"
+      SPRING_DATASOURCE_URL: jdbc:postgresql://bookmarkerdb:5432/appdb
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
+    ports:
+      - "18181:8181"
+    depends_on:
+      bookmarkerdb:
+        condition: service_healthy
+    restart: on-failure
+
+  bookmarker-ui:
+    build:
+      context: ./bookmarker-ui-nextjs
+      dockerfile: Dockerfile
+    container_name: bookmarker-ui
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:18181
+      SERVER_SIDE_API_BASE_URL: http://bookmarker-api:8181
+      PORT: "3001"
+    ports:
+      - "13001:3001"
+    depends_on:
+      - bookmarker-api
+    restart: on-failure
