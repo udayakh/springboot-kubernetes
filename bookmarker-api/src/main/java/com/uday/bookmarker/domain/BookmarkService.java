@@ -53,6 +53,13 @@ public class BookmarkService {
         return BookmarkDto.from(bookmark);
     }
 
+    public void deleteBookmark(Long id) {
+        if (!bookmarkRepository.existsById(id)) {
+            throw new BookmarkNotFoundException(id);
+        }
+        bookmarkRepository.deleteById(id);
+    }
+
     private Pageable buildPageable(int pageNo) {
         int page = Math.max(0, pageNo - 1);
         return PageRequest.of(page, PAGE_SIZE, Sort.by(Sort.Direction.DESC, "createdAt"));

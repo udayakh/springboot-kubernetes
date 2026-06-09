@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.stream.IntStream;
 
 import static org.hamcrest.CoreMatchers.equalTo;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -148,5 +149,22 @@ class BookmarkControllerTest {
                     """)
         )
         .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldDeleteBookmarkSuccessfully() throws Exception {
+        Long id = bookmarkRepository.findAll().getFirst().getId();
+
+        mockMvc.perform(delete("/api/bookmarks/" + id))
+            .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/bookmarks/" + id))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldReturnNotFoundWhenDeletingMissingBookmark() throws Exception {
+        mockMvc.perform(delete("/api/bookmarks/99999"))
+            .andExpect(status().isNotFound());
     }
 }

@@ -55,4 +55,11 @@ public class BookmarkController {
     ) {
         return bookmarkService.updateBookmark(id, request);
     }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Delete a bookmark by id")
+    public void deleteBookmark(@PathVariable Long id) {
+        bookmarkService.deleteBookmark(id);
+    }
 }

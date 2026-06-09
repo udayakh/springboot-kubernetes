@@ -401,9 +401,14 @@ When the API is running, Swagger UI is available at:
 | GET | /api/bookmarks | List bookmarks (paginated) |
 | GET | /api/bookmarks?query=spring | Search by title |
 | GET | /api/bookmarks?page=2 | Get page 2 |
+| GET | /api/bookmarks/{id} | Get a single bookmark by id (404 if not found) |
 | POST | /api/bookmarks | Create bookmark |
+| PUT | /api/bookmarks/{id} | Update a bookmark (404 if not found) |
+| DELETE | /api/bookmarks/{id} | Delete a bookmark (204 No Content, 404 if not found) |
 | GET | /actuator/health | Health check |
 | GET | /actuator/metrics | Metrics |
+
+> Not-found responses follow RFC 7807 (`application/problem+json`) via Spring's `ProblemDetail`.
 
 ### Example — Create a bookmark
 
@@ -423,6 +428,27 @@ curl -s "http://localhost:8080/api/bookmarks?page=1" | jq
 
 ```bash
 curl -s "http://localhost:8080/api/bookmarks?query=spring&page=1" | jq
+```
+
+### Example — Get a bookmark by id
+
+```bash
+curl -s http://localhost:8080/api/bookmarks/1 | jq
+```
+
+### Example — Update a bookmark
+
+```bash
+curl -s -X PUT http://localhost:8080/api/bookmarks/1 \
+  -H "Content-Type: application/json" \
+  -d '{"title": "Updated Title", "url": "https://updated.example.com"}' | jq
+```
+
+### Example — Delete a bookmark
+
+```bash
+curl -i -X DELETE http://localhost:8080/api/bookmarks/1
+# → HTTP/1.1 204 No Content
 ```
 
 ### Response shape
