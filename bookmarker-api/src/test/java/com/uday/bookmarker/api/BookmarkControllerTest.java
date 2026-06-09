@@ -18,6 +18,7 @@ import java.util.stream.IntStream;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -118,5 +119,34 @@ class BookmarkControllerTest {
     void shouldReturnNotFoundWhenBookmarkDoesNotExist() throws Exception {
         mockMvc.perform(get("/api/bookmarks/99999"))
             .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void shouldUpdateBookmarkSuccessfully() throws Exception {
+        Long id = bookmarkRepository.findAll().getFirst().getId();
+
+        mockMvc.perform(
+            put("/api/bookmarks/" + id)
+                .contentType("application/json")
+                .content("""
+                    {"title": "Updated Title", "url": "https://updated.example.com"}
+                    """)
+        )
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.id", equalTo(id.intValue())))
+        .andExpect(jsonPath("$.title", equalTo("Updated Title")))
+        .andExpect(jsonPath("$.url", equalTo("https://updated.example.com")));
+    }
+
+    @Test
+    void shouldReturnNotFoundWhenUpdatingMissingBookmark() throws Exception {
+        mockMvc.perform(
+            put("/api/bookmarks/99999")
+                .contentType("application/json")
+                .content("""
+                    {"title": "Updated Title", "url": "https://updated.example.com"}
+                    """)
+        )
+        .andExpect(status().isNotFound());
     }
 }

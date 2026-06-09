@@ -46,6 +46,13 @@ public class BookmarkService {
         return BookmarkDto.from(saved);
     }
 
+    public BookmarkDto updateBookmark(Long id, UpdateBookmarkRequest request) {
+        Bookmark bookmark = bookmarkRepository.findById(id)
+            .orElseThrow(() -> new BookmarkNotFoundException(id));
+        bookmark.update(request.title(), request.url());
+        return BookmarkDto.from(bookmark);
+    }
+
     private Pageable buildPageable(int pageNo) {
         int page = Math.max(0, pageNo - 1);
         return PageRequest.of(page, PAGE_SIZE, Sort.by(Sort.Direction.DESC, "createdAt"));

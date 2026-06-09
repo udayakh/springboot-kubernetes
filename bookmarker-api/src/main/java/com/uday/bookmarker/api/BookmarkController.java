@@ -4,6 +4,7 @@ import com.uday.bookmarker.domain.BookmarkDto;
 import com.uday.bookmarker.domain.BookmarkService;
 import com.uday.bookmarker.domain.BookmarksResponse;
 import com.uday.bookmarker.domain.CreateBookmarkRequest;
+import com.uday.bookmarker.domain.UpdateBookmarkRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -44,5 +45,14 @@ public class BookmarkController {
     @Operation(summary = "Create a new bookmark")
     public BookmarkDto createBookmark(@Valid @RequestBody CreateBookmarkRequest request) {
         return bookmarkService.createBookmark(request);
+    }
+
+    @PutMapping("/{id}")
+    @Operation(summary = "Update an existing bookmark")
+    public BookmarkDto updateBookmark(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateBookmarkRequest request
+    ) {
+        return bookmarkService.updateBookmark(id, request);
     }
 }
