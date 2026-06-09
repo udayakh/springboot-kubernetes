@@ -33,6 +33,12 @@ public class BookmarkController {
         return bookmarkService.searchBookmarks(query, page);
     }
 
+    @GetMapping("/{id}")
+    @Operation(summary = "Get a single bookmark by id")
+    public BookmarkDto getBookmarkById(@PathVariable Long id) {
+        return bookmarkService.getBookmarkById(id);
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Create a new bookmark")

@@ -102,4 +102,21 @@ class BookmarkControllerTest {
         )
         .andExpect(status().isBadRequest());
     }
+
+    @Test
+    void shouldGetBookmarkById() throws Exception {
+        Long id = bookmarkRepository.findAll().getFirst().getId();
+
+        mockMvc.perform(get("/api/bookmarks/" + id))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.id", equalTo(id.intValue())))
+            .andExpect(jsonPath("$.title").isNotEmpty())
+            .andExpect(jsonPath("$.url").isNotEmpty());
+    }
+
+    @Test
+    void shouldReturnNotFoundWhenBookmarkDoesNotExist() throws Exception {
+        mockMvc.perform(get("/api/bookmarks/99999"))
+            .andExpect(status().isNotFound());
+    }
 }

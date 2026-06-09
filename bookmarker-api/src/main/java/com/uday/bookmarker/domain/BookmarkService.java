@@ -33,6 +33,13 @@ public class BookmarkService {
         return BookmarksResponse.from(page);
     }
 
+    @Transactional(readOnly = true)
+    public BookmarkDto getBookmarkById(Long id) {
+        Bookmark bookmark = bookmarkRepository.findById(id)
+            .orElseThrow(() -> new BookmarkNotFoundException(id));
+        return BookmarkDto.from(bookmark);
+    }
+
     public BookmarkDto createBookmark(CreateBookmarkRequest request) {
         Bookmark bookmark = new Bookmark(request.title(), request.url());
         Bookmark saved = bookmarkRepository.save(bookmark);

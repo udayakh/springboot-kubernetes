@@ -29,6 +29,11 @@ public class Bookmark {
         this.createdAt = Instant.now();
     }
 
+    public void update(String title, String url) {
+        this.title = title;
+        this.url = url;
+    }
+
     public Long getId() { return id; }
     public String getTitle() { return title; }
     public String getUrl() { return url; }
